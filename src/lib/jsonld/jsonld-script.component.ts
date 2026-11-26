@@ -1,6 +1,6 @@
 import { Component, computed, effect, ElementRef, inject, input, Renderer2 } from '@angular/core';
 
-import { ATTRIBUTION, isEditing, JsonLdLogger, JsonLdPage, LayoutServiceData, PageItemDates, ScriptWriter } from './jsonld';
+import { ATTRIBUTION, ExternalValues, isEditing, JsonLdLogger, JsonLdPage, LayoutServiceData, PageItemDates, ScriptWriter } from './jsonld';
 
 /**
  * The one `application/ld+json` script a page emits, holding every JSON-LD rendering on it in a single
@@ -21,8 +21,11 @@ export class JsonLdScriptComponent {
 	/** The page's dates, as `readPageDates( layout, { contextId } )` answers them. Without them a date token drops its key. */
 	readonly dates = input<PageItemDates | null | undefined>();
 
+	/** Values from outside Sitecore, for `♣external:` tokens and for tokens opening with the head's own sentinel. Without them a custom-sentinel token stays as its text and a `♣external:` token is dropped. */
+	readonly external = input<ExternalValues | null | undefined>();
+
 	/** The page's JSON-LD, recomputed whenever an input changes. */
-	readonly page = computed<JsonLdPage>( () => JsonLdPage.buildPage( this.layout(), this.logger(), this.dates() ?? null ) );
+	readonly page = computed<JsonLdPage>( () => JsonLdPage.buildPage( this.layout(), this.logger(), this.dates() ?? null, this.external() ?? null ) );
 
 	private readonly host = inject<ElementRef<HTMLElement>>( ElementRef );
 	private readonly renderer = inject( Renderer2 );
